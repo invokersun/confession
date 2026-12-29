@@ -3,87 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>设备详情 - 智慧特检</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<title>查看设备详情</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #ededed; color: #1f2937; line-height: 1.5;
-    max-width: 500px; margin: 0 auto;
+    background: #eeeeee;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: #222;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
   }
-  /* 顶部导航 */
-  .topbar {
-    background: #f7f7f7; padding: 12px 16px; text-align: center;
-    position: relative; border-bottom: 1px solid #e5e5e5;
+  .wrap { max-width: 480px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; flex: 1; background: #eee; }
+
+  /* 顶部标题栏 */
+  .header {
+    background: linear-gradient(180deg, #5b8def 0%, #6f9bf2 100%);
+    color: #fff;
+    text-align: center;
+    font-size: 19px;
+    padding: 14px 0 13px;
+    letter-spacing: 1px;
+    flex: none;
   }
-  .topbar .close { position: absolute; left: 16px; top: 12px; font-size: 22px; color: #333; }
-  .topbar .more { position: absolute; right: 16px; top: 14px; font-size: 20px; color: #333; letter-spacing: 1px; }
-  .topbar .title { font-size: 18px; font-weight: 600; }
-  .topbar .url { font-size: 12px; color: #9ca3af; margin-top: 2px; }
-  /* 蓝色标题条 */
-  .banner {
-    background: #4a6cf7; color: #fff; text-align: center;
-    padding: 14px; font-size: 18px; font-weight: 600;
-  }
-  /* Tab */
+
+  /* 选项卡 */
   .tabs {
-    display: flex; background: #f2f2f2; border-bottom: 1px solid #e0e0e0;
-    font-size: 15px;
+    display: flex;
+    background: #f3f3f3;
+    border-bottom: 1px solid #dcdcdc;
+    flex: none;
   }
   .tab {
-    flex: 1; text-align: center; padding: 12px 0; color: #444; cursor: pointer;
+    flex: 1;
+    text-align: center;
+    padding: 11px 0 10px;
+    font-size: 15px;
+    color: #333;
+    cursor: pointer;
+    position: relative;
+    transition: color .2s;
+    white-space: nowrap;
   }
-  .tab.active { color: #2f80ed; border-bottom: 2px solid #2f80ed; font-weight: 500; }
-  /* 列表 */
-  .list { background: #fff; }
-  .row {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    padding: 16px; border-bottom: 1px solid #f0f0f0;
+  .tab.active { color: #2b8cf7; }
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 15%; right: 15%;
+    bottom: 0;
+    height: 2px;
+    background: #2b8cf7;
   }
-  .row .label { font-size: 17px; color: #111; flex-shrink: 0; }
-  .row .value {
-    font-size: 17px; color: #b0b0b0; text-align: right; max-width: 58%;
-    word-break: break-all;
-  }
-  .row .value.strong { color: #111; font-weight: 600; }
-  /* 面板通用 */
+
+  /* 内容区 */
+  .content { flex: 1; overflow-y: auto; background: #fff; }
   .panel { display: none; }
   .panel.active { display: block; }
-  .empty { padding: 40px; text-align: center; color: #bbb; font-size: 15px; background:#fff; }
-  /* 二维码区 */
-  .qr-box { background:#fff; margin: 12px; border-radius: 10px; padding: 16px; text-align:center; }
-  .qr-box h3 { font-size: 15px; margin-bottom: 8px; }
-  .qr-row { display:flex; gap:6px; margin-bottom:10px; }
-  .qr-row input { flex:1; padding:8px; border:1px solid #ddd; border-radius:6px; font-size:12px; }
-  .qr-row button { padding:8px 12px; background:#4a6cf7; color:#fff; border:none; border-radius:6px; font-size:12px; white-space:nowrap; }
-  #qrcode img, #qrcode canvas { width:180px; height:180px; }
-  .tip { font-size:11px; color:#999; text-align:left; margin-top:10px; background:#f8f8f8; padding:8px; border-radius:6px; }
-  .toggle { font-size:12px; color:#4a6cf7; text-decoration:underline; cursor:pointer; }
-  footer { text-align:center; font-size:11px; color:#aaa; padding:16px; }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 14px;
+    border-bottom: 1px solid #ededed;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .row:last-child { border-bottom: none; }
+  .label { color: #222; flex: none; padding-right: 10px; }
+  .value {
+    color: #b3b3b3;
+    text-align: right;
+    margin-left: auto;
+    word-break: break-all;
+  }
+  .value.dark { color: #333; font-weight: 700; }
+  .tail { height: 200px; background: #eee; }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-  <div class="topbar">
-    <span class="close">✕</span>
-    <div class="title">智慧特检</div>
-    <div class="url">www.jstzsb.cn</div>
-    <span class="more">•••</span>
-  </div>
-
-  <div class="banner">查看设备详情</div>
+  <div class="header">查看设备详情</div>
 
   <div class="tabs">
-    <div class="tab active" data-t="base">基本信息</div>
-    <div class="tab" data-t="use">使用信息</div>
-    <div class="tab" data-t="param">参数信息</div>
-    <div class="tab" data-t="check">检验信息</div>
+    <div class="tab" data-tab="basic">基本信息</div>
+    <div class="tab active" data-tab="use">使用信息</div>
+    <div class="tab" data-tab="param">参数信息</div>
+    <div class="tab" data-tab="check">检验信息</div>
   </div>
 
-  <!-- 基本信息：内容照抄你的截图，可直接改 -->
-  <div class="panel active" id="base">
-    <div class="list">
+  <div class="content">
+
+    <!-- 基本信息 -->
+    <div class="panel" id="panel-basic">
       <div class="row"><span class="label">设备种类</span><span class="value">电梯</span></div>
       <div class="row"><span class="label">设备类别</span><span class="value">曳引与强制驱动电梯</span></div>
       <div class="row"><span class="label">设备品种</span><span class="value">曳引驱动载货电梯</span></div>
@@ -92,64 +106,82 @@
       <div class="row"><span class="label">产品编号</span><span class="value">V24N023216</span></div>
       <div class="row"><span class="label">设备代码</span><span class="value">312010207202502005</span></div>
       <div class="row"><span class="label">注册代码</span><span class="value">31203202052025090002</span></div>
-      <div class="row"><span class="label">使用登记时间</span><span class="value strong">2025-09</span></div>
+      <div class="row"><span class="label">使用登记时间</span><span class="value dark">2025-09</span></div>
       <div class="row"><span class="label">使用登记证号</span><span class="value">梯12苏B26775(25)</span></div>
-      <div class="row"><span class="label">维保单位名称</span><span class="value">无锡迅达电梯自动化有限公司</span></div>
-      <div class="row"><span class="label">救援电话</span><span class="value strong">15995224634</span></div>
+      <div class="row"><span class="label">维保单位名称</span><span class="value">无锡苏迅电梯自动化有限公司</span></div>
+      <div class="row"><span class="label">救援电话</span><span class="value">15995224634</span></div>
       <div class="row"><span class="label">设计使用年限</span><span class="value"></span></div>
+      <div class="row"><span class="label">设计单位名称</span><span class="value"></span></div>
+      <div class="row"><span class="label">制造单位名称</span><span class="value">沃克斯迅达电梯有限公司</span></div>
+      <div class="row"><span class="label">安装单位名称</span><span class="value">南通光力楼宇设备有限公司</span></div>
+      <div class="row"><span class="label">监督检验机构</span><span class="value">江苏省特种设备安全监督检验研究院无锡分院</span></div>
+      <div class="tail"></div>
     </div>
+
+    <!-- 使用信息 -->
+    <div class="panel active" id="panel-use">
+      <div class="row"><span class="label">使用单位名称</span><span class="value">无锡泰诺智能制造有限公司</span></div>
+      <div class="row"><span class="label">使用单位地址</span><span class="value">芙蓉四路和蓉洋一路交叉口西250米</span></div>
+      <div class="row"><span class="label">社会信用代码</span><span class="value">91320205MAC8BH8709</span></div>
+      <div class="row"><span class="label">邮政编码</span><span class="value">214000</span></div>
+      <div class="row"><span class="label">单位内编号</span><span class="value">1车间南厅北</span></div>
+      <div class="row"><span class="label">投用日期</span><span class="value">2025-09-01</span></div>
+      <div class="row"><span class="label">96333编号</span><span class="value"></span></div>
+      <div class="row"><span class="label">设备使用地点</span><span class="value">芙蓉中四路223号 1车间南厅北</span></div>
+      <div class="row"><span class="label">单位固定电话</span><span class="value"></span></div>
+      <div class="row"><span class="label">安全管理员</span><span class="value">丁波</span></div>
+      <div class="row"><span class="label">移动电话</span><span class="value"></span></div>
+      <div class="row"><span class="label">产权单位名称</span><span class="value"></span></div>
+      <div class="row"><span class="label">社会信用代码</span><span class="value"></span></div>
+      <div class="row"><span class="label">联系电话</span><span class="value"></span></div>
+      <div class="tail"></div>
+    </div>
+
+    <!-- 参数信息 -->
+    <div class="panel" id="panel-param">
+      <div class="row"><span class="label">额定载重量(kg)</span><span class="value">5000</span></div>
+      <div class="row"><span class="label">运行速度(m/s)</span><span class="value">0.5</span></div>
+      <div class="row"><span class="label">提升高度(m)</span><span class="value">19.40</span></div>
+      <div class="row"><span class="label">层数</span><span class="value">4</span></div>
+      <div class="row"><span class="label">输送能力(p/h)</span><span class="value"></span></div>
+      <div class="row"><span class="label">使用区段长度(m)</span><span class="value"></span></div>
+      <div class="row"><span class="label">UCMP检测距离</span><span class="value">/</span></div>
+      <div class="row"><span class="label">UCMP允许移动距离(m)</span><span class="value">0.12</span></div>
+      <div class="row"><span class="label">UCMP自监测类型</span><span class="value">提起（释放）+定期维保检测制动力</span></div>
+      <div class="row"><span class="label">UCMP试验速度(m/s)</span><span class="value">0.25</span></div>
+      <div class="row"><span class="label">限速器确认日期</span><span class="value">2025-04-10</span></div>
+      <div class="row"><span class="label">制动试验日期</span><span class="value"></span></div>
+      <div class="tail"></div>
+    </div>
+
+    <!-- 检验信息 -->
+    <div class="panel" id="panel-check">
+      <div class="row"><span class="label">检验机构名称</span><span class="value">江苏省特种设备安全监督检验研究院无锡分院</span></div>
+      <div class="row"><span class="label">检验类别</span><span class="value">定期检验</span></div>
+      <div class="row"><span class="label">检验报告编号</span><span class="value">WX-TD(3120)-2026-38157</span></div>
+      <div class="row"><span class="label">检验日期</span><span class="value">2026-11-04</span></div>
+      <div class="row"><span class="label">检验结论</span><span class="value">合格</span></div>
+      <div class="row"><span class="label">下次检验日期</span><span class="value">2029-11</span></div>
+      <div class="tail"></div>
+    </div>
+
   </div>
-
-  <!-- 其余三个 Tab：可按需填写 -->
-  <div class="panel" id="use"><div class="empty">暂无使用信息</div></div>
-  <div class="panel" id="param"><div class="empty">暂无参数信息</div></div>
-  <div class="panel" id="check"><div class="empty">暂无检验信息</div></div>
-
-  <!-- 二维码生成 -->
-  <div class="qr-box">
-    <h3>🔲 生成扫码二维码</h3>
-    <div class="qr-row">
-      <input id="urlInput" placeholder="粘贴本页网址后生成二维码">
-      <button onclick="makeQR()">生成</button>
-    </div>
-    <div id="qrcode"></div>
-    <div style="margin-top:8px;">
-      <span class="toggle" onclick="toggleTip()">使用说明</span>
-    </div>
-    <div class="tip" id="tip">
-      1. 修改上方各字段文字成你的内容<br>
-      2. 把本 HTML 免费托管上线（GitHub Pages / Vercel / 腾讯云），得到网址<br>
-      3. 网址粘到上面 → 生成 → 截图保存二维码<br>
-      4. 别人扫码即打开此详情页
-    </div>
-  </div>
-
-  <footer>纯静态页面 · 无需服务器 · 可离线打开</footer>
+</div>
 
 <script>
-  // Tab 切换
-  document.querySelectorAll('.tab').forEach(t => {
-    t.onclick = () => {
-      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  var tabs = document.querySelectorAll('.tab');
+  var panels = document.querySelectorAll('.panel');
+  var content = document.querySelector('.content');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var name = t.getAttribute('data-tab');
+      tabs.forEach(function (x) { x.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
       t.classList.add('active');
-      document.getElementById(t.dataset.t).classList.add('active');
-    };
+      document.getElementById('panel-' + name).classList.add('active');
+      content.scrollTop = 0;
+    });
   });
-  // 生成二维码
-  function makeQR() {
-    const url = document.getElementById('urlInput').value.trim();
-    const box = document.getElementById('qrcode');
-    box.innerHTML = '';
-    if (!url) { alert('请先粘贴网址'); return; }
-    try {
-      const qr = qrcode(0, 'M');
-      qr.addData(url); qr.make();
-      box.innerHTML = qr.createImgTag(6, 6);
-    } catch(e) { box.innerHTML = '<p style="color:red;font-size:12px">生成失败</p>'; }
-  }
-  function toggleTip(){ document.getElementById('tip').style.display =
-    document.getElementById('tip').style.display==='none'?'block':'none'; }
 </script>
 </body>
 </html>
